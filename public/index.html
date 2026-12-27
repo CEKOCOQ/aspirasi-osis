@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AspirasiOSIS — SMKS Pasundan Subang</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased flex flex-col items-center justify-center px-4 py-10">
+
+  <main class="w-full max-w-lg bg-slate-900/90 border border-slate-800 rounded-2xl shadow-2xl p-6 sm:p-8">
+    <header class="text-center mb-7">
+      <div class="mx-auto mb-3 w-12 h-12 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+        <i data-lucide="message-square-heart" class="w-6 h-6"></i>
+      </div>
+      <h1 class="text-2xl font-bold tracking-tight text-white">AspirasiOSIS</h1>
+      <p class="text-sm text-slate-400 mt-1">
+        SMKS Pasundan Subang &bull; Sampaikan saran, ide event, atau kritik secara anonim
+      </p>
+    </header>
+
+    <!-- Notifikasi (wrapper tetap agar Lucide aman saat re-render) -->
+    <div id="alertBox" class="hidden mb-5 rounded-xl p-3.5 text-sm border flex items-start gap-2.5" role="alert">
+      <span id="alertIconWrap" class="mt-0.5 shrink-0"></span>
+      <span id="alertText"></span>
+    </div>
+
+    <form id="aspirasiForm" class="space-y-4">
+      <!-- Honeypot anti-bot -->
+      <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="nama" class="block text-xs font-medium text-slate-300 mb-1.5">
+            Nama <span class="text-slate-500">(opsional)</span>
+          </label>
+          <input
+            type="text"
+            id="nama"
+            name="nama"
+            maxlength="60"
+            placeholder="Kosongkan untuk Anonim"
+            class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500"
+          />
+        </div>
+        <div>
+          <label for="kelas" class="block text-xs font-medium text-slate-300 mb-1.5">
+            Kelas <span class="text-slate-500">(opsional)</span>
+          </label>
+          <input
+            type="text"
+            id="kelas"
+            name="kelas"
+            maxlength="30"
+            placeholder="Contoh: XI-RPL"
+            class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label for="kategori" class="block text-xs font-medium text-slate-300 mb-1.5">
+          Kategori Aspirasi <span class="text-rose-400">*</span>
+        </label>
+        <select
+          id="kategori"
+          name="kategori"
+          required
+          class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500"
+        >
+          <option value="Saran & Feedback OSIS">Saran & Feedback OSIS</option>
+          <option value="Ide Event & Lomba">Ide Event & Lomba</option>
+          <option value="Esports & Turnamen">Esports & Turnamen</option>
+          <option value="Fasilitas Sekolah">Fasilitas Sekolah</option>
+          <option value="Lainnya">Lainnya</option>
+        </select>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <label for="pesan" class="text-xs font-medium text-slate-300">
+            Pesan / Aspirasi <span class="text-rose-400">*</span>
+          </label>
+          <span id="charCount" class="text-xs text-slate-500">0 / 1500</span>
+        </div>
+        <textarea
+          id="pesan"
+          name="pesan"
+          rows="5"
+          minlength="5"
+          maxlength="1500"
+          required
+          placeholder="Tulis aspirasi, ide lomba, atau evaluasi kegiatan di sini..."
+          class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/60 focus:border-indigo-500 resize-none"
+        ></textarea>
+      </div>
+
+      <p class="text-xs text-slate-400 flex items-center gap-1.5">
+        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        Identitas hanya tersimpan jika kamu mengisi nama atau kelas.
+      </p>
+
+      <button
+        type="submit"
+        id="submitBtn"
+        class="w-full rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] transition text-white font-semibold py-2.5 text-sm flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+      >
+        <i data-lucide="send" class="w-4 h-4"></i>
+        <span id="btnLabel">Kirim Aspirasi</span>
+      </button>
+    </form>
+  </main>
+
+  <footer class="mt-6 text-xs text-slate-500">
+    OSIS Sekbid 5 &bull; Developed by <span class="text-slate-300 font-medium">@CEKO</span>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    const form = document.getElementById('aspirasiForm');
+    const pesanInput = document.getElementById('pesan');
+    const charCount = document.getElementById('charCount');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnLabel = document.getElementById('btnLabel');
+    const alertBox = document.getElementById('alertBox');
+    const alertText = document.getElementById('alertText');
+    const alertIconWrap = document.getElementById('alertIconWrap');
+
+    pesanInput.addEventListener('input', () => {
+      charCount.textContent = `${pesanInput.value.length} / 1500`;
+    });
+
+    function showAlert(type, message) {
+      alertBox.className = 'mb-5 rounded-xl p-3.5 text-sm border flex items-start gap-2.5';
+
+      if (type === 'success') {
+        alertBox.classList.add('bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-300');
+        alertIconWrap.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4"></i>';
+      } else {
+        alertBox.classList.add('bg-rose-500/10', 'border-rose-500/30', 'text-rose-300');
+        alertIconWrap.innerHTML = '<i data-lucide="alert-circle" class="w-4 h-4"></i>';
+      }
+
+      alertText.textContent = message;
+      lucide.createIcons({ nodes: [alertIconWrap] });
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      btnLabel.textContent = 'Mengirim...';
+      alertBox.classList.add('hidden');
+
+      const payload = {
+        nama: form.nama.value,
+        kelas: form.kelas.value,
+        kategori: form.kategori.value,
+        pesan: form.pesan.value,
+        website: form.website.value,
+      };
+
+      try {
+        const res = await fetch('/api/aspirasi', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.message || 'Terjadi kesalahan saat mengirim.');
+        }
+
+        showAlert('success', data.message);
+        form.reset();
+        charCount.textContent = '0 / 1500';
+      } catch (err) {
+        showAlert('error', err.message);
+      } finally {
+        submitBtn.disabled = false;
+        btnLabel.textContent = 'Kirim Aspirasi';
+      }
+    });
+  </script>
+</body>
+</html>
